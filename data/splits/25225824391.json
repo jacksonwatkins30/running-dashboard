@@ -1,0 +1,20 @@
+{
+ "total_s": 3478.0,
+ "first_half_s": 2334.2,
+ "second_half_s": 1143.8,
+ "miles": [
+  {
+   "mile": 1,
+   "dist_mi": 1.0,
+   "duration_s": 2838.3,
+   "avg_hr": 113
+  },
+  {
+   "mile": "0.6",
+   "dist_mi": 0.56,
+   "duration_s": 639.7,
+   "avg_hr": 113
+  }
+ ],
+ "run_id": "25225824391"
+}
