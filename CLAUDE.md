@@ -17,6 +17,9 @@ Single-page GitHub Pages dashboard. `index.html` holds markup, styles and logic;
 ## Daily sync
 `.github/workflows/sync.yml` runs `scripts/sync_garmin.py` daily from noon Eastern (two UTC crons + a gate that lets through any run at or after noon New York time, since GitHub often starts scheduled runs hours late) and commits any new data, which redeploys Pages. Auth: `GARMIN_TOKENS` repo secret, created with `scripts/garmin_login.py`. Garmin rotates tokens, so refreshed tokens are kept in the Actions cache, encrypted with that secret. On failure the workflow opens a `sync-failure` issue.
 
+## Strava archive (titles and gaps)
+Garmin is the daily source. When a Strava archive is ready (you request it on strava.com, at most weekly), a scheduled check (Mon and Thu evenings) finds the "Your Strava archive is ready" email in Gmail, encrypts the download link with `.github/strava_archive_cert.pem` and starts `.github/workflows/strava-archive.yml` with it. The workflow decrypts the link with the `STRAVA_ARCHIVE_KEY` secret, downloads the zip and runs `scripts/strava_archive_sync.py`: Strava titles onto matching runs (same Eastern date, distance within 0.25 mi or 3%; Garmin's default kept in `garmin_name`; Apple Health runs untouched), Strava runs on days with no run, and Strava lifts on days with no lift. `data/strava_archive_state.json` records the last email applied. The archive itself is never committed.
+
 ## Page
 - Every header number (totals, per-year, averages, YTD label, state-perimeter fact, latest run, lifts year label) is computed from the data on load — never hand-edit numbers.
 - Races: the `RACES` array near the bottom of `index.html`. Add an `official` time when results post; past races appear on the trophy shelf automatically by date.

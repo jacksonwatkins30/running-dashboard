@@ -1,0 +1,73 @@
+name: Strava archive
+
+# Started by the twice-weekly check of Gmail for "Your Strava archive is ready".
+# The archive's download link is passed encrypted (the repo is public): only the
+# STRAVA_ARCHIVE_KEY secret can read it. Encrypt with the committed certificate:
+#   echo "$URL" | openssl cms -encrypt -aes256 -binary -outform DER .github/strava_archive_cert.pem | base64 -w0
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: "Encrypted archive link (base64 CMS)"
+        required: true
+      email_id:
+        description: "Gmail message id of the archive email (recorded so it isn't processed twice)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garmin-sync
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the archive
+        env:
+          KEY: ${{ secrets.STRAVA_ARCHIVE_KEY }}
+          LINK: ${{ github.event.inputs.link }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::The STRAVA_ARCHIVE_KEY secret is missing."; exit 1; fi
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.pem"
+          URL=$(printf '%s' "$LINK" | base64 -d | openssl cms -decrypt -inform DER -inkey "$RUNNER_TEMP/key.pem")
+          rm -f "$RUNNER_TEMP/key.pem"
+          echo "::add-mask::$URL"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/export.zip" "$URL"
+          ls -la "$RUNNER_TEMP/export.zip"
+
+      - name: Apply titles, missing runs and lifts
+        env:
+          EMAIL_ID: ${{ github.event.inputs.email_id }}
+        run: |
+          cd scripts
+          python strava_archive_sync.py "$RUNNER_TEMP/export.zip"
+          rm -f "$RUNNER_TEMP/export.zip"
+          python - <<'EOF'
+          import json, datetime, pathlib
+          p = pathlib.Path("../data/strava_archive_state.json")
+          s = json.loads(p.read_text()) if p.exists() else {}
+          import os
+          s.update({"last_email_id": os.environ["EMAIL_ID"], "applied_at": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"})
+          p.write_text(json.dumps(s, indent=1) + "\n")
+          EOF
+
+      - name: Commit
+        run: |
+          git add data/runs.json data/lifts.json data/strava_archive_state.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "running-ledger-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Strava archive: titles and missing activities"
+          git pull --rebase origin main
+          git push
