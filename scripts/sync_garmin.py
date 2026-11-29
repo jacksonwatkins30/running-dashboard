@@ -330,6 +330,21 @@ def main():
     today = date.today().isoformat()
 
     api = connect()
+
+    # Pick up titles you give runs in Garmin Connect after they sync (last 3 weeks).
+    # Names already taken from Strava (they carry garmin_name) are left alone.
+    renamed = 0
+    by_id = {r["id"]: r for r in runs if r.get("source") == "garmin" and "garmin_name" not in r}
+    recent_start = (date.today() - timedelta(days=21)).isoformat()
+    for act in api.get_activities_by_date(recent_start, today) or []:
+        r = by_id.get(str(act.get("activityId")))
+        new = (act.get("activityName") or "").strip()
+        if r and new and new != r["name"]:
+            r["name"] = new
+            renamed += 1
+    if renamed:
+        print(f"renamed {renamed} run(s) from Garmin Connect titles")
+
     acts = api.get_activities_by_date(start, today) or []
     acts.sort(key=lambda a: a.get("startTimeLocal", ""))
     new_runs, new_lifts, pr_changes = [], [], []
@@ -370,7 +385,7 @@ def main():
 
     runs.sort(key=lambda r: r["date"])
     lifts.sort(key=lambda l: l["date"])
-    if new_runs or new_lifts:
+    if new_runs or new_lifts or renamed:
         save_json(DATA / "runs.json", runs)
         save_json(DATA / "lifts.json", lifts)
         save_json(DATA / "records.json", records, compact=False)

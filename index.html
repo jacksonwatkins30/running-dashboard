@@ -186,6 +186,28 @@ h1{font-family:'Geist',Georgia,serif;font-size:23px;font-weight:600;color:#14141
 .lift-legend .ldot{width:9px;cursor:default}
 .lift-pick{margin-top:10px;font-size:12.5px;color:var(--muted);min-height:18px}
 .lift-pick b{color:var(--ink)}
+.ar-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#arSearch{flex:1 1 200px;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.ar-years{display:flex;gap:6px;flex-wrap:wrap}
+.ar-summary{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.ar-row{display:grid;grid-template-columns:72px minmax(0,1fr) 62px 74px 62px 56px 130px;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--soft);font-size:13px}
+.ar-head{border-bottom:1px solid var(--line);padding-top:4px;padding-bottom:6px}
+.ar-head .ar-c{background:none;border:0;padding:0;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:inherit;cursor:pointer}
+.ar-head .ar-c.on{color:var(--ink)}
+.ar-c{min-width:0;font-variant-numeric:tabular-nums}
+.ar-dist_mi,.ar-moving_time_s,.ar-pace_min_mi,.ar-avg_hr{text-align:right}
+.ar-date small{display:block;font-size:10px;color:var(--muted)}
+.ar-name{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-name .yr-swatch{margin-right:7px}
+.ar-race{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent-text);padding:2px 6px;border-radius:5px;margin-left:4px}
+.ar-gear{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-more{margin:12px auto 0;display:block}
+@media(max-width:600px){
+  .ar-row{grid-template-columns:52px minmax(0,1fr) 46px 50px;gap:8px}
+  .ar-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+  .ar-moving_time_s,.ar-avg_hr,.ar-gear{display:none}
+  .ar-years{overflow-x:auto;flex-wrap:nowrap}
+}
 .in-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 @media(max-width:600px){.in-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .chart-toggles{display:flex;gap:6px}
@@ -474,6 +496,7 @@ body{background:var(--ground);background-image:none;font-family:'Manrope',system
     <button onclick="showPage('weekly',this)">Marathon Training</button>
     <button onclick="showPage('marathons',this)">Marathons</button>
     <button onclick="showPage('runs',this)">Runs</button>
+    <button onclick="showPage('allruns',this)">All Runs</button>
     <button onclick="showPage('intensity',this)">Intensity</button>
     <button onclick="showPage('lifts',this)">Lifts</button>
     <button onclick="showPage('races',this)">Races</button>
@@ -613,6 +636,22 @@ body{background:var(--ground);background-image:none;font-family:'Manrope',system
     </div>
   </div>
 
+  <!-- ALL RUNS -->
+  <div id="allruns" class="page">
+    <div class="panel">
+      <div class="ar-controls">
+        <input type="search" id="arSearch" placeholder="Search run names" aria-label="Search run names">
+        <div class="ar-years" id="arYears" role="group" aria-label="Year"></div>
+      </div>
+      <div class="ar-summary" id="arSummary"></div>
+      <div class="ar-table" role="table" aria-label="All runs">
+        <div class="ar-row ar-head" role="row" id="arHead"></div>
+        <div id="arBody"></div>
+      </div>
+      <button type="button" class="chart-toggle ar-more" id="arMore">Show more</button>
+    </div>
+  </div>
+
   <!-- INTENSITY -->
   <div id="intensity" class="page">
     <div class="stat-grid in-tiles" id="inTiles"></div>
@@ -723,6 +762,7 @@ function showPage(id,btn){
   if(id==='lifts') renderLifts();
   if(id==='runs') renderRuns();
   if(id==='intensity') renderIntensity();
+  if(id==='allruns') renderAllRuns();
   if(id==='marathons') renderMarathons();
   if(id==='records') renderRecords();
   if(typeof initReveal==='function') setTimeout(()=>initReveal(document.getElementById(id)),0);
@@ -1447,6 +1487,47 @@ function renderIntensity(){
       ctx.setLineDash([]);ctx.fillStyle='#2F7D4F';ctx.font="700 10px 'Manrope',sans-serif";ctx.fillText('5% steady',ca.left+4,py-4);ctx.restore();}}]});
   const dYears=[...new Set(drifts.map(x=>+x.date.slice(0,4)))].sort();
   document.getElementById('inDriftLegend').innerHTML=dYears.map(y=>`<span><i style="background:${yearColor(y)}"></i>${y}</span>`).join('');
+}
+
+// ----- All Runs: every run, searchable, filterable by year, sortable -----
+let allRunsRendered=false;
+function renderAllRuns(){
+  if(allRunsRendered) return; allRunsRendered=true;
+  const raceOn={}; RACES.forEach(r=>{if(r.date) raceOn[r.date]=r;});
+  const shoeName=g=>{if(!g) return '';const m=g.match(/\d+\s+(.+)$/);return m?m[1]:g;};
+  const years=[...new Set(RUNS.map(r=>r.year))].sort((a,b)=>b-a);
+  const st={q:'',year:'all',sort:'date',dir:-1,shown:40};
+  const cols=[['date','Date'],['name','Run'],['dist_mi','Miles'],['moving_time_s','Time'],['pace_min_mi','Pace'],['avg_hr','Avg HR'],['gear','Shoe']];
+  const head=document.getElementById('arHead');
+  const drawHead=()=>{head.innerHTML=cols.map(([k,l])=>`<button type="button" role="columnheader" class="ar-c ar-${k}${st.sort===k?' on':''}" data-k="${k}">${l}${st.sort===k?(st.dir<0?' ↓':' ↑'):''}</button>`).join('');};
+  head.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    if(st.sort===k) st.dir*=-1; else {st.sort=k; st.dir=(k==='name'||k==='gear'||k==='pace_min_mi')?1:-1;} st.shown=40; draw();};
+  document.getElementById('arYears').innerHTML=['all',...years].map(y=>`<button type="button" class="chart-toggle${y==='all'?' active':''}" data-y="${y}">${y==='all'?'All':y}</button>`).join('');
+  document.getElementById('arYears').onclick=e=>{const b=e.target.closest('[data-y]');if(!b)return;st.year=b.dataset.y;st.shown=40;
+    document.querySelectorAll('#arYears button').forEach(x=>x.classList.toggle('active',x===b));draw();};
+  document.getElementById('arSearch').oninput=e=>{st.q=e.target.value.trim().toLowerCase();st.shown=40;draw();};
+  document.getElementById('arMore').onclick=()=>{st.shown+=60;draw();};
+  const draw=()=>{
+    drawHead();
+    let xs=RUNS.filter(r=>(st.year==='all'||String(r.year)===st.year)&&(!st.q||(r.name||'').toLowerCase().includes(st.q)));
+    const k=st.sort;
+    xs.sort((a,b)=>{const va=a[k],vb=b[k];if(va==null&&vb==null)return 0;if(va==null)return 1;if(vb==null)return -1;
+      const c=typeof va==='string'?va.localeCompare(vb):va-vb;return c*st.dir||b.date.localeCompare(a.date);});
+    const mi=xs.reduce((a,r)=>a+(r.dist_mi||0),0);
+    document.getElementById('arSummary').textContent=`${xs.length.toLocaleString()} run${xs.length===1?'':'s'} · ${Math.round(mi).toLocaleString()} mi`+(xs.length?` · ${fmtPace(xs.reduce((a,r)=>a+(r.moving_time_s||0),0)/60/mi)}/mi avg`:'');
+    document.getElementById('arBody').innerHTML=xs.slice(0,st.shown).map(r=>{const race=raceOn[r.date]&&r.dist_mi>=raceOn[r.date].dist_mi*0.9?raceOn[r.date]:null;
+      const d=new Date(r.date+'T00:00:00');
+      return `<div class="ar-row" role="row">
+        <span class="ar-c ar-date">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}<small>${d.getFullYear()}</small></span>
+        <span class="ar-c ar-name"><span class="yr-swatch" style="background:${yearColor(r.year)}"></span>${esc(r.name||'Run')}${race?` <em class="ar-race">${esc(race.short||'Race')}</em>`:''}</span>
+        <span class="ar-c ar-dist_mi">${r.dist_mi.toFixed(2)}</span>
+        <span class="ar-c ar-moving_time_s">${r.moving_time_s?fmtSecs(r.moving_time_s):'–'}</span>
+        <span class="ar-c ar-pace_min_mi">${r.pace_min_mi?fmtPace(r.pace_min_mi):'–'}</span>
+        <span class="ar-c ar-avg_hr">${r.avg_hr?Math.round(r.avg_hr):'–'}</span>
+        <span class="ar-c ar-gear">${esc(shoeName(r.gear))}</span></div>`;}).join('')||'<div class="lift-pick">No runs match.</div>';
+    document.getElementById('arMore').style.display=xs.length>st.shown?'':'none';
+  };
+  draw();
 }
 
 let runsRendered = false;
