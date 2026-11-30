@@ -24,7 +24,7 @@ Garmin is the daily source. When a Strava archive is ready (you request it on st
 - Every header number (totals, per-year, averages, YTD label, state-perimeter fact, latest run, lifts year label) is computed from the data on load — never hand-edit numbers.
 - Races: the `RACES` array near the bottom of `index.html`. Add an `official` time when results post; past races appear on the trophy shelf automatically by date.
 - Marathon Training tab: `MARATHON_BLOCKS` lists the race toggles (keys match `RACES`). NYC 2026 shows its real plan (`PLANNED_WEEKS`); other races show the `BLOCK_WEEKS` (18) weeks ending on race week, from actual runs, starting at the first week with a logged run (renumbered from week 1). Add a new marathon by adding its toggle.
-- Runs tab: a dot per day by year, shaded by that day's miles (under 4, 4–8, 8–12, 12–16, 16+; legend above the grid), built from `data/runs.json` on load.
+- Runs tab: a dot per day by year, shaded by that day's miles (under 4, 4–8, 8–12, 12–16, 16+; legend, reading note and tap readout above the grid, same on Lifts), built from `data/runs.json` on load.
 - Lifts tab: same dot grid, filled on lift days, one block per year from the first year with a logged lift.
 - Tabs: Overview, Marathon Training, Marathons, Runs, All Runs, Intensity, Lifts, Races, Records.
 - All Runs tab (`renderAllRuns`): every run with search by name, year filter, sortable columns (date, name, miles, time, pace, avg HR, shoe), 40 rows then Show more; race days get a tag from `RACES`. Run log, Ask, avg pace by month, pace-vs-distance and HR-vs-pace were removed.

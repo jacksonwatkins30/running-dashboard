@@ -175,7 +175,9 @@ h1{font-family:'Geist',Georgia,serif;font-size:23px;font-weight:600;color:#14141
 .mx-src{display:inline-block;margin-top:10px;font-size:11px;color:var(--accent-text)}
 @media(max-width:600px){.mx-time{text-align:left}.mx-time b{font-size:30px}}
 .run-scale{gap:3px!important}
-.run-legend{margin:0 0 14px;gap:6px 14px}
+.run-legend{margin:0 0 8px;gap:6px 14px}
+.grid-notes{font-size:11.5px;color:var(--muted);margin:0 0 16px;line-height:1.5}
+.grid-notes .lift-pick{margin:0;display:inline;font-size:11.5px}
 .dow-legend{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;color:var(--muted)}
 .dow-legend span{display:inline-flex;align-items:center;gap:5px}
 .dow-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -632,9 +634,8 @@ body{background:var(--ground);background-image:none;font-family:'Manrope',system
     <div class="panel">
       <div class="section-title">Run days</div>
       <div class="lift-legend run-legend"><span><i class="ldot"></i>Rest</span><span><i class="ldot m1"></i>Under 4</span><span><i class="ldot m2"></i>4–8</span><span><i class="ldot m3"></i>8–12</span><span><i class="ldot m4"></i>12–16</span><span><i class="ldot m5"></i>16+ mi</span></div>
+      <div class="grid-notes"><span>Monday at top, weeks run left to right.</span> <span class="lift-pick" id="runPick" aria-live="polite">Tap a dot for that day</span></div>
       <div id="runsContainer"></div>
-      <div class="lift-legend"><span class="lift-legend-note">Monday at top, weeks run left to right</span></div>
-      <div class="lift-pick" id="runPick" aria-live="polite">Tap a dot for that day</div>
     </div>
   </div>
 
@@ -689,9 +690,9 @@ body{background:var(--ground);background-image:none;font-family:'Manrope',system
     <div class="stat-grid stat-grid-3" id="liftHeadline"></div>
     <div class="panel">
       <div class="section-title">Lift days</div>
+      <div class="lift-legend run-legend"><span><i class="ldot"></i>No lift</span><span><i class="ldot on"></i>Lifted</span></div>
+      <div class="grid-notes"><span>Monday at top, weeks run left to right.</span> <span class="lift-pick" id="liftPick" aria-live="polite">Tap a dot for that day</span></div>
       <div id="liftsContainer"></div>
-      <div class="lift-legend"><span><i class="ldot"></i>No lift</span><span><i class="ldot on"></i>Lifted</span><span class="lift-legend-note">Monday at top, weeks run left to right</span></div>
-      <div class="lift-pick" id="liftPick" aria-live="polite">Tap a dot for that day</div>
     </div>
   </div>
 
