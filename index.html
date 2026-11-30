@@ -175,6 +175,7 @@ h1{font-family:'Geist',Georgia,serif;font-size:23px;font-weight:600;color:#14141
 .mx-src{display:inline-block;margin-top:10px;font-size:11px;color:var(--accent-text)}
 @media(max-width:600px){.mx-time{text-align:left}.mx-time b{font-size:30px}}
 .run-scale{gap:3px!important}
+.run-legend{margin:0 0 14px;gap:6px 14px}
 .dow-legend{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;color:var(--muted)}
 .dow-legend span{display:inline-flex;align-items:center;gap:5px}
 .dow-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -630,8 +631,9 @@ body{background:var(--ground);background-image:none;font-family:'Manrope',system
     </div>
     <div class="panel">
       <div class="section-title">Run days</div>
+      <div class="lift-legend run-legend"><span><i class="ldot"></i>Rest</span><span><i class="ldot m1"></i>Under 4</span><span><i class="ldot m2"></i>4–8</span><span><i class="ldot m3"></i>8–12</span><span><i class="ldot m4"></i>12–16</span><span><i class="ldot m5"></i>16+ mi</span></div>
       <div id="runsContainer"></div>
-      <div class="lift-legend"><span>Rest <i class="ldot"></i></span><span class="run-scale"><i class="ldot m1"></i><i class="ldot m2"></i><i class="ldot m3"></i><i class="ldot m4"></i><i class="ldot m5"></i></span><span>More miles</span><span class="lift-legend-note">Under 4 · 4–6 · 6–9 · 9–13 · 13+ mi. Monday at top, weeks run left to right</span></div>
+      <div class="lift-legend"><span class="lift-legend-note">Monday at top, weeks run left to right</span></div>
       <div class="lift-pick" id="runPick" aria-live="polite">Tap a dot for that day</div>
     </div>
   </div>
@@ -1539,7 +1541,7 @@ function renderRuns(){
   RUNS.forEach(r=>{ const c=byDay[r.date]||(byDay[r.date]={mi:0,runs:[]}); c.mi+=(r.dist_mi||0); c.runs.push(r); });
   const days = Object.keys(byDay).sort();
   if(!days.length){ box.innerHTML='<div class="lift-pick">No runs yet.</div>'; return; }
-  const shade = mi=> mi<4?' m1':mi<6?' m2':mi<9?' m3':mi<13?' m4':' m5';
+  const shade = mi=> mi<4?' m1':mi<8?' m2':mi<12?' m3':mi<16?' m4':' m5';
   const st = longestStreak(days);
   const perMonth = {}; days.forEach(d=>{const k=d.slice(0,7); perMonth[k]=(perMonth[k]||0)+1;});
   const bestMonth = Object.keys(perMonth).reduce((m,k)=>perMonth[k]>perMonth[m]?k:m, Object.keys(perMonth)[0]);
