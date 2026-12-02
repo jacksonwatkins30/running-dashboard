@@ -32,6 +32,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install
+        run: pip install fitparse==1.2.0
+
       - name: Download the archive
         env:
           KEY: ${{ secrets.STRAVA_ARCHIVE_KEY }}
@@ -64,7 +67,7 @@ jobs:
 
       - name: Commit
         run: |
-          git add data/runs.json data/lifts.json data/strava_archive_state.json
+          git add data/runs.json data/lifts.json data/strava_archive_state.json data/routes
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "running-ledger-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

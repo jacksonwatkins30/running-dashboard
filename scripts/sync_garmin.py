@@ -248,7 +248,6 @@ def route_path(blob: bytes, trim_m: float = 400.0) -> dict | None:
     No coordinates are kept, and the first and last 400 m are dropped so the
     shape doesn't point to where a run starts or ends (usually home).
     """
-    import math
     import fitparse
     if blob[:2] == b"PK":
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
@@ -260,6 +259,12 @@ def route_path(blob: bytes, trim_m: float = 400.0) -> dict | None:
         if la is None or lo is None or d is None:
             continue
         pts.append((la * 180 / 2**31, lo * 180 / 2**31, float(d)))
+    return route_from_points(pts, trim_m)
+
+
+def route_from_points(pts: list, trim_m: float = 400.0) -> dict | None:
+    """Same drawing from (lat, lon, metres so far) points, from any source."""
+    import math
     if len(pts) < 20:
         return None
     end = pts[-1][2]
