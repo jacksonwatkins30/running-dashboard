@@ -604,5 +604,7 @@
 {"date":"2026-11-07","name":"Strength","calories":478.0,"dow":"Saturday","week":"2026-W44","year":2026},
 {"date":"2026-11-08","name":"Strength","calories":433.0,"dow":"Sunday","week":"2026-W44","year":2026},
 {"date":"2026-11-10","name":"Strength","calories":465.0,"dow":"Tuesday","week":"2026-W45","year":2026},
-{"date":"2026-11-11","name":"Strength","calories":500.0,"dow":"Wednesday","week":"2026-W45","year":2026}
+{"date":"2026-11-11","name":"Strength","calories":500.0,"dow":"Wednesday","week":"2026-W45","year":2026},
+{"date":"2026-12-01","name":"Strength","calories":678.0,"dow":"Tuesday","week":"2026-W48","year":2026},
+{"date":"2026-12-03","name":"Strength","calories":492.0,"dow":"Thursday","week":"2026-W48","year":2026}
 ]
