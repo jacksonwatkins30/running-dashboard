@@ -603,5 +603,16 @@
   "pace1_s": 416,
   "pace2_s": 509,
   "miles": 26
+ },
+ "25302301445": {
+  "date": "2026-12-05",
+  "name": "New York Running",
+  "dist_mi": 10.01,
+  "drift_pct": 6.6,
+  "hr1": 146,
+  "hr2": 158,
+  "pace1_s": 461,
+  "pace2_s": 456,
+  "miles": 10
  }
 }
