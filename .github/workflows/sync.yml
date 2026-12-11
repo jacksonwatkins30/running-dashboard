@@ -2,12 +2,17 @@ name: Garmin sync
 
 on:
   schedule:
-    # Noon Eastern: 16:00 UTC in daylight time, 17:00 UTC in standard time.
-    # GitHub often starts scheduled runs hours late, so the gate below lets
-    # any run from noon Eastern onward through. Re-running is harmless: the
-    # sync only commits when Garmin has new activities.
-    - cron: "0 16 * * *"
-    - cron: "0 17 * * *"
+    # 9am, noon and 9pm Eastern. Each time has a daylight-time and a
+    # standard-time cron in UTC; the gate below keeps only the one that is
+    # right for today's offset. GitHub often starts scheduled runs late, so
+    # the gate goes by the scheduled time, not the clock. Re-running is
+    # harmless: the sync only commits when Garmin has new activities.
+    - cron: "0 13 * * *"   # 9am EDT
+    - cron: "0 14 * * *"   # 9am EST
+    - cron: "0 16 * * *"   # noon EDT
+    - cron: "0 17 * * *"   # noon EST
+    - cron: "0 1 * * *"    # 9pm EDT
+    - cron: "0 2 * * *"    # 9pm EST
   workflow_dispatch:
     inputs:
       routes:
@@ -27,15 +32,19 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Only run from noon Eastern on
+      - name: Only the 9am, noon and 9pm Eastern runs
         id: gate
+        env:
+          CRON: ${{ github.event.schedule }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$((10#$(TZ=America/New_York date +%H)))" -ge 12 ]; then
-            echo "go=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Before noon in New York ($(TZ=America/New_York date)); skipping."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-          fi
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          utc_h=$(echo "$CRON" | awk '{print $2}')
+          off=$((10#$(TZ=America/New_York date +%z | cut -c2-3)))   # 4 in daylight time, 5 in standard
+          et_h=$(( (utc_h - off + 24) % 24 ))
+          case "$et_h" in
+            9|12|21) echo "Scheduled for ${et_h}:00 Eastern."; echo "go=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "This cron is the other offset's (${et_h}:00 Eastern today); skipping."; echo "go=false" >> "$GITHUB_OUTPUT" ;;
+          esac
 
       - uses: actions/checkout@v4
         if: steps.gate.outputs.go == 'true'
