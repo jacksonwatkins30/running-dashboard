@@ -1,0 +1,38 @@
+{
+ "total_s": 2428.0,
+ "first_half_s": 1269.9,
+ "second_half_s": 1158.1,
+ "miles": [
+  {
+   "mile": 1,
+   "dist_mi": 1.0,
+   "duration_s": 534.4,
+   "avg_hr": 148
+  },
+  {
+   "mile": 2,
+   "dist_mi": 1.0,
+   "duration_s": 486.9,
+   "avg_hr": 165
+  },
+  {
+   "mile": 3,
+   "dist_mi": 1.0,
+   "duration_s": 475.5,
+   "avg_hr": 166
+  },
+  {
+   "mile": 4,
+   "dist_mi": 1.0,
+   "duration_s": 477.5,
+   "avg_hr": 168
+  },
+  {
+   "mile": 5,
+   "dist_mi": 1.0,
+   "duration_s": 448.9,
+   "avg_hr": 174
+  }
+ ],
+ "run_id": "25445241533"
+}
