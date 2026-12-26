@@ -1,0 +1,50 @@
+{
+ "total_s": 3122.0,
+ "first_half_s": 1611.6,
+ "second_half_s": 1510.4,
+ "miles": [
+  {
+   "mile": 1,
+   "dist_mi": 1.0,
+   "duration_s": 466.5,
+   "avg_hr": 133
+  },
+  {
+   "mile": 2,
+   "dist_mi": 1.0,
+   "duration_s": 457.7,
+   "avg_hr": 151
+  },
+  {
+   "mile": 3,
+   "dist_mi": 1.0,
+   "duration_s": 453.2,
+   "avg_hr": 155
+  },
+  {
+   "mile": 4,
+   "dist_mi": 1.0,
+   "duration_s": 445.8,
+   "avg_hr": 160
+  },
+  {
+   "mile": 5,
+   "dist_mi": 1.0,
+   "duration_s": 428.9,
+   "avg_hr": 166
+  },
+  {
+   "mile": 6,
+   "dist_mi": 1.0,
+   "duration_s": 400.0,
+   "avg_hr": 175
+  },
+  {
+   "mile": 7,
+   "dist_mi": 1.0,
+   "duration_s": 448.0,
+   "avg_hr": 170
+  }
+ ],
+ "run_id": "25514205663"
+}
