@@ -1119,12 +1119,13 @@ function renderCharts(page){
 
 
     const maxDist = Math.max(0, ...RUNS.map(r=>r.dist_mi||0));
-    const maxBucket = Math.max(1, Math.ceil(maxDist));
+    // bucket N holds runs from N up to N+1 miles (rounded down), so a 7.1 is a 7
+    const maxBucket = Math.max(1, Math.floor(maxDist));
     const b = Array(maxBucket).fill(0);
     const bPace = Array(maxBucket).fill(0);
     RUNS.forEach(r=>{
       const d = r.dist_mi||0;
-      const idx = Math.max(1, Math.ceil(d)) - 1;
+      const idx = Math.max(1, Math.floor(d)) - 1;
       b[idx]++;
       if(r.pace_min_mi) bPace[idx]+=r.pace_min_mi;
     });
@@ -1134,7 +1135,7 @@ function renderCharts(page){
     const distSuggestedMax = distMax ? Math.ceil((distMax*1.15)/5)*5 : undefined;
     // stacked by year, total runs labelled on top, no y axis or gridlines
     const dYears=[...new Set(RUNS.map(r=>r.year))].sort();
-    const dSets=dYears.map(y=>{const c=Array(maxBucket).fill(0);RUNS.forEach(r=>{if(r.year===y)c[Math.max(1,Math.ceil(r.dist_mi||0))-1]++;});
+    const dSets=dYears.map(y=>{const c=Array(maxBucket).fill(0);RUNS.forEach(r=>{if(r.year===y)c[Math.max(1,Math.floor(r.dist_mi||0))-1]++;});
       return {label:String(y),data:c,backgroundColor:yearColor(y),borderRadius:2,stack:'d'};});
     distChartInstance = new Chart('distChart',{type:'bar',data:{labels:bLabels,datasets:dSets},
       options:{...baseOpts,plugins:{legend:{display:false},tooltip:{mode:'index',filter:it=>it.raw>0,callbacks:{
